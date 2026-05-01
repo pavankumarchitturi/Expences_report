@@ -1,0 +1,93 @@
+body {
+  font-family: Arial;
+  background: #f4f6f8;
+}
+
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+h1 {
+  text-align: center;
+}
+
+
+form {
+  display: grid;
+  grid-template-columns: 1fr 120px 150px 150px;
+  gap: 10px;
+}
+
+form input, form select {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+form button {
+  grid-column: span 4;
+  padding: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.monthly-summary {
+   background: #e3f2fd;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.summary {
+  background: #e3f2fd;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  font-weight: bold;
+  text-align: center;
+}
+
+
+.item {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fafafa;
+  border-radius: 8px;
+}
+
+.item button {
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 6px;
+}
+
+
+.category {
+  background: #eee;
+  padding: 4px;
+  border-radius: 5px;
+}
+
+.chart {
+  background: #fff3e0;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+}
