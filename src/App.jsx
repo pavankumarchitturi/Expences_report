@@ -1,78 +1,138 @@
 import { useEffect, useState } from "react";
 import { loadExpenses, saveExpenses } from "./utils/storage";
+import { ITEMS_PER_PAGE } from "./constants";
 
 import ExpenseForm from "./components/ExpenseForm";
 import ExpenseList from "./components/ExpenseList";
 import Filters from "./components/Filters";
 import Summary from "./components/Summary";
 import Chart from "./components/Chart";
+import Pagination from "./components/Pagination";
+import Message from "./components/Message";
+import MonthlySummary from "./components/MonthlySummary";
+import Loader from "./components/Loader";
 
 function App() {
-  const [expenses, setExpenses] = useState(loadExpenses());
+  const [expenses, setExpenses] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const [filterCategory, setFilterCategory] = useState("all");
-  const [dateRange, setDateRange] = useState({ from: "", to: "" });
+  const [sort, setSort] = useState("latest");
+
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    saveExpenses(expenses);
-  }, [expenses]);
+    setTimeout(() => {
+      const data = loadExpenses();
+      setExpenses(data);
+      setLoading(false);
+    }, 500);
+  }, []);
 
-  const addExpense = (data) => {
-    if (!data.title || !data.amount) return;
-    setExpenses([{ ...data, id: Date.now(), amount: Number(data.amount) }, ...expenses]);
+    useEffect(() => {
+    if (!loading) {
+      saveExpenses(expenses);
+    }
+  }, [expenses, loading]);
+
+    const addExpense = (data) => {
+    if (!data.title || data.amount <= 0 || !data.date) {
+      setMessage("❌ Invalid input");
+      return;
+    }
+
+    const newExpense = {
+      ...data,
+      id: Date.now(),
+      amount: Number(data.amount),
+    };
+
+    setExpenses([newExpense, ...expenses]);
+    setMessage("✅ Expense added");
   };
 
   const deleteExpense = (id) => {
     setExpenses(expenses.filter((e) => e.id !== id));
+    setMessage("🗑️ Expense deleted");
   };
 
-  const filteredExpenses = expenses.filter((e) => {
-    const matchCat = filterCategory === "all" || e.category === filterCategory;
-    const matchFrom = !dateRange.from || e.date >= dateRange.from;
-    const matchTo = !dateRange.to || e.date <= dateRange.to;
-    return matchCat && matchFrom && matchTo;
-  });
+   const filtered = expenses
+    .filter((e) => {
+      const matchCategory =
+        filterCategory === "all" || e.category === filterCategory;
 
-  const monthlySummary = expenses.reduce((acc, expense) => {
-    if (!expense.date) return acc;
+      const expenseDate = new Date(e.date);
 
-    const monthKey = new Date(expense.date).toLocaleString("default", {
-      month: "long",
-      year: "numeric",
+      const matchFrom = fromDate
+        ? expenseDate >= new Date(fromDate)
+        : true;
+
+      const matchTo = toDate
+        ? expenseDate <= new Date(toDate)
+        : true;
+
+      return matchCategory && matchFrom && matchTo;
+    })
+    .sort((a, b) => {
+      if (sort === "amount") return b.amount - a.amount;
+      return new Date(b.date) - new Date(a.date);
     });
 
-    acc[monthKey] = (acc[monthKey] || 0) + Number(expense.amount);
-    return acc;
-  }, {});
+  const start = (currentPage - 1) * ITEMS_PER_PAGE;
+  const paginated = filtered.slice(start, start + ITEMS_PER_PAGE);
+
+  if (loading) return <Loader />;
 
   return (
     <div className="container">
-      <h1>Expense Tracker</h1>
+      <h1>💰 Expense Tracker</h1>
+
+      {message && <Message text={message} />}
 
       <ExpenseForm onAdd={addExpense} />
 
-      <Filters
+     <Filters
         filterCategory={filterCategory}
         setFilterCategory={setFilterCategory}
-        dateRange={dateRange}
-        setDateRange={setDateRange}
+        sort={sort}
+        setSort={setSort}
+        fromDate={fromDate}
+        toDate={toDate}
+        setFromDate={setFromDate}
+        setToDate={setToDate}
       />
 
-       <div className="monthly-summary">
-        <h2>Monthly Summary</h2>
-        {Object.entries(monthlySummary).map(([month, total]) => (
-          <div key={month}>
-            {month}: {total}
-          </div>
-        ))}
+      <Summary expenses={filtered} />
+      <MonthlySummary expenses={filtered} />
+
+      <div className="dashboard">
+        <div className="left">
+          <Chart expenses={filtered} />
+        </div>
+
+        <div className="right">
+          {filtered.length === 0 ? (
+            <p className="empty">No expenses found</p>
+          ) : (
+            <>
+              <ExpenseList
+                expenses={paginated}
+                onDelete={deleteExpense}
+              />
+
+              <Pagination
+                total={filtered.length}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+              />
+            </>
+          )}
+        </div>
       </div>
-
-      <Summary expenses={filteredExpenses} />
-
-     
-
-      <Chart expenses={filteredExpenses} />
-
-      <ExpenseList expenses={filteredExpenses} onDelete={deleteExpense} />
     </div>
   );
 }
