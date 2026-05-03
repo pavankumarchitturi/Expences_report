@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { CATEGORIES } from "../constants";
 
+
+
 function ExpenseForm({ onAdd }) {
   const [form, setForm] = useState({
     title: "",
@@ -10,9 +12,16 @@ function ExpenseForm({ onAdd }) {
   });
 
   const today = new Date().toISOString().split("T")[0];
+  const [error, setError] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if(!/^[A-Za-z\s]*$/.test(form.title)) {
+            setError("only letters allowed in title");
+            return;
+          }
+
     onAdd(form);
     setForm({ title: "", amount: "", category: "food", date: "" });
   };
@@ -20,10 +29,12 @@ function ExpenseForm({ onAdd }) {
   return (
     <form onSubmit={handleSubmit}>
       <input
+        type="text"
         placeholder="Title"
         value={form.title}
-        onChange={(e) => setForm({ ...form, title: e.target.value })}
+         onChange={(e) => setForm({ ...form, title: e.target.value })}
       />
+      {error && <p className="error">{error}</p>}
 
       <input
         type="number"
